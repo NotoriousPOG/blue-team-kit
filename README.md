@@ -7,6 +7,7 @@ Windows and Linux, and for hunting across your logs with community detection rul
 ![Linux](https://img.shields.io/badge/Linux-bash-FCC624?logo=linux&logoColor=black)
 ![Sigma](https://img.shields.io/badge/Sigma-SigmaHQ%20r2026--07--01-5A2D82)
 ![Targets](https://img.shields.io/badge/hunts-Splunk%20%7C%20Elastic%20%7C%20Sentinel%20%7C%20Defender%20%7C%20Cortex-informational)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 - 🔍 **Read-only triage scripts** for Windows and Linux that collect processes, network
   connections, persistence, suspicious files and logs into one hashed archive. A
@@ -165,6 +166,14 @@ blue-team-kit/
 - The `sigma-rules` row pins the SigmaHQ release. After bumping it, run
   `sigma/build-packs.sh && sigma/convert.sh all`.
 - Between releases, `hayabusa update-rules` and `loki-util update` refresh those tools' own rules.
+
+## License
+
+The kit's own scripts and documentation are [MIT](LICENSE). The converted queries in
+`hunts/` come from [SigmaHQ](https://github.com/SigmaHQ/sigma) rules and stay under the
+[Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License): if you
+share them, keep each rule's author credit, which every query already carries. The
+tools that `fetch-tools` downloads keep their own licenses (see [TOOLS.md](TOOLS.md)).
 
 ## Further reading
 
