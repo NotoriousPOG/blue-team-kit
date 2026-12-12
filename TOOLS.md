@@ -17,7 +17,7 @@ Versions were checked on **2026-12-12** against each project's GitHub releases A
 | YARA-X | 1.25.0 | 2026-11-26 | YARA scanning (the maintained successor to YARA, CLI `yr`) | [VirusTotal/yara-x](https://github.com/VirusTotal/yara-x) | BSD-3-Clause | 2026-12-10 |
 | Loki-RS | 2.13.1 | 2026-09-27 | IOC and YARA scanner, bundled signatures (Rust rewrite of LOKI) | [Neo23x0/Loki-RS](https://github.com/Neo23x0/Loki-RS) | GPL-3.0 | 2026-09-27 |
 | Velociraptor | 0.77.4 | 2026-11-23 | Offline collectors, live forensics, fleet hunting | [Velocidex/velociraptor](https://github.com/Velocidex/velociraptor) | AGPL-3.0 | 2026-12-12 |
-| UAC | 3.5.0 | 2026-12-07 | Unix-like Artifacts Collector: forensic collection for Linux, macOS, BSD, ESXi | [tclahr/uac](https://github.com/tclahr/uac) | Apache-2.0 | 2026-12-10 |
+| UAC | 3.5.0 | 2026-12-07 | Unix-like Artifacts Collector: forensic collection for Linux, macOS, BSD, Solaris, AIX, ESXi | [tclahr/uac](https://github.com/tclahr/uac) | Apache-2.0 | 2026-12-10 |
 | YARA Forge (core) | 20261206 | 2026-12-06 | Curated, quality-checked YARA rule package | [YARAHQ/yara-forge](https://github.com/YARAHQ/yara-forge) | GPL-3.0 (packaging); rules keep their own licenses | 2026-12-06 |
 | SigmaHQ rules (core+) | r2026-07-01 | 2026-07-09 | Sigma detection rules: stable, test and experimental, all levels | [SigmaHQ/sigma](https://github.com/SigmaHQ/sigma) | DRL-1.1 | 2026-12-10 |
 | Sysinternals Autoruns, Sigcheck | latest | n/a | Persistence review and signature checks on Windows (`fetch-tools.ps1` only) | [download.sysinternals.com](https://learn.microsoft.com/sysinternals/) | Sysinternals license | Microsoft |

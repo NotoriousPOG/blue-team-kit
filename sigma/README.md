@@ -8,8 +8,8 @@ tool that reads Sigma, or convert into your SIEM's query language.
 ## Build the packs
 
 ```bash
-../tools/fetch-tools.sh sigma-rules   # downloads and verifies the pinned SigmaHQ release
-./build-packs.sh
+tools/fetch-tools.sh sigma-rules     # downloads and verifies the pinned SigmaHQ release
+sigma/build-packs.sh                 # Windows: .\sigma\build-packs.ps1 (same result)
 ```
 
 ```text
@@ -29,9 +29,9 @@ linux-triage        64 rules
 The packs are plain folders of Sigma YAML, so any Sigma-aware tool can read them:
 
 ```bash
-# Hayabusa, Chainsaw and Zircolite all accept a rules folder (see ../analysis/README.md)
-chainsaw hunt evtx/ -s sigma/packs/windows-triage --mapping mappings/sigma-event-logs-all.yml
-Zircolite -e evtx/ -r sigma/packs/windows-triage
+# After `source tools/env.sh`; full steps and output guide in ../analysis/README.md
+"$CHAINSAW" hunt "$CASE/evtx" -s "$SIGMA_PACKS/windows-triage" --mapping "$CHAINSAW_MAPPING" --csv -o "$CASE/chainsaw"
+"$ZIRCOLITE" -e "$CASE/evtx" -r "$SIGMA_PACKS/windows-triage" -o "$CASE/zircolite.json"
 ```
 
 ## Convert to your SIEM or EDR
@@ -50,8 +50,15 @@ Zircolite -e evtx/ -r sigma/packs/windows-triage
 | `defender` | `hunts/defender/<pack>.kql` | Defender XDR → Hunting → Advanced hunting (`DeviceProcessEvents` and so on) |
 | `cortex` | `hunts/cortex/<pack>/` | Cortex XDR → Query Builder → XQL. One Markdown file per log category, plus `queries.json` |
 
-`convert.sh` needs [uv](https://docs.astral.sh/uv/). It runs pinned converter versions
-in throwaway environments and installs nothing globally. `cortex` falls back to a local
+The Elastic rules are written **disabled**, so importing them doesn't switch on hundreds
+of untuned alerts at once.
+
+You only need this to regenerate `hunts/` (for example after a SigmaHQ upgrade); the
+converted hunts are already in the repo. `convert.sh` is a bash script (Linux, macOS, or
+WSL or Git Bash on Windows) and needs [uv](https://docs.astral.sh/uv/getting-started/installation/),
+Astral's Python package runner (`pacman -S uv`, `brew install uv`, `winget install astral-sh.uv`,
+or the installer on that page). It runs pinned converter versions in throwaway
+environments and installs nothing globally. `cortex` falls back to a local
 virtualenv if uv is missing. Exact versions and the reasons for them are in
 [TOOLS.md](../TOOLS.md).
 
@@ -86,7 +93,7 @@ the collected `.evtx` files, because those tools read the raw logs.
 
 | File | Purpose |
 |---|---|
-| `build-packs.sh` | Builds `packs/` from the downloaded SigmaHQ release |
+| `build-packs.sh`, `build-packs.ps1` | Build `packs/` from the downloaded SigmaHQ release (bash and PowerShell) |
 | `convert.sh` | One entry point for every target |
 | `convert_rules.py` | Rule-by-rule converter for any pySigma backend; writes the backend's native output format |
 | `convert-to-xql.sh`, `convert_to_xql.py` | Cortex XDR converter that writes browsable Markdown |

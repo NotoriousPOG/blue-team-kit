@@ -60,8 +60,23 @@ same command line as the local example.
 | `-OutputPath <dir>` | Where to write. Default: `.\triage-<HOST>-<timestamp>` |
 | `-SkipEventLogs` | Skip the event-log export (faster and much smaller) |
 | `-SkipFileSweep` | Skip the user-writable folder sweep. This is the slowest step on machines with large profiles |
-| `-FileSweepDays <n>` | Only sweep files modified in the last *n* days |
+| `-FileSweepDays <n>` | Only sweep files modified in the last *n* days. Default `0` sweeps everything |
 | `-NoZip` | Leave a folder instead of a zip |
+
+### What you get
+
+With `-OutputPath E:\cases\INC1234`, the script writes the folder `E:\cases\INC1234\`
+and then `E:\cases\INC1234.zip`, and prints the zip's SHA-256. Without `-OutputPath`,
+both go in the current folder as `triage-<HOST>-<timestamp>`. The zip holds the
+folder's contents with no top-level folder, so unpack it into a folder of its own:
+
+```powershell
+Expand-Archive C:\cases\INC1234.zip -DestinationPath C:\cases\INC1234
+```
+
+```bash
+mkdir -p ~/cases/INC1234 && unzip -q INC1234.zip -d ~/cases/INC1234
+```
 
 Typical runtime is 2 to 10 minutes. The file sweep and signature checks take most of
 it. Compress-Archive in Windows PowerShell 5.1 can't build zips over 2 GB. If the
@@ -70,8 +85,10 @@ says so.
 
 ## Reading the results
 
-Open the CSVs in Excel or [Timeline Explorer](https://ericzimmerman.github.io/), filter
-the **Flags** column to non-empty, and work through:
+Do this on your analysis workstation, against the unpacked copy. Open the CSVs in Excel,
+LibreOffice or [Timeline Explorer](https://ericzimmerman.github.io/). Most files are
+already sorted with flagged rows at the top. Filter the **Flags** column to non-empty,
+and work through the files in this order:
 
 1. `processes.csv`: anything with `user-writable-path`, `signature:NotSigned` or `suspicious-cmdline`.
    Also check the `ParentName` column for odd pairs, such as `winword.exe` → `powershell.exe`.
@@ -80,7 +97,11 @@ the **Flags** column to non-empty, and work through:
    task, any `IFEO-Debugger`, `SilentProcessExit` or `UserCOM-*` row, and every
    `CommandLineEventConsumer` or `ActiveScriptEventConsumer`.
 3. `unsigned-files.csv`, sorted newest first. Look at what appeared around the time of the alert.
-4. Then put `evtx/` through Hayabusa (see [analysis](../../analysis/README.md)).
+4. Then put `evtx/` through Hayabusa (see [analysis](../../analysis/README.md#hayabusa-timeline-and-detections-start-here)).
+
+[Where Windows malware lives](../../docs/windows-locations.md) explains each persistence
+location, and the [glossary](../../docs/glossary.md) covers terms such as IFEO, Tarrask
+and Authenticode.
 
 What the flags mean:
 
@@ -93,14 +114,29 @@ What the flags mean:
 | `double-extension` | e.g. `invoice.pdf.exe` |
 | `hidden-task` | A scheduled task registered in TaskCache but with no security descriptor, so it's invisible to Task Scheduler and `schtasks` |
 
-To check a flagged hash, search it on VirusTotal. Don't upload the file itself if it
-might contain sensitive data.
+### Worked examples
+
+| Row (abridged) | Verdict |
+|---|---|
+| `processes.csv`: `C:\Users\amy\AppData\Local\Microsoft\Teams\current\Teams.exe`, Signature `Valid`, Flags `user-writable-path` | Normal. Teams installs per-user and is validly signed by Microsoft. |
+| `processes.csv`: `C:\Users\amy\AppData\Roaming\NvSmart.exe`, Signature `NotSigned`, parent `Flash_update.exe` from `Downloads` | Investigate. An NVIDIA-named binary has no business being unsigned in Roaming, and its parent came from Downloads. |
+| `autoruns-registry.csv`: HKCU Run value `OneDrive` → `C:\Users\amy\AppData\Local\Microsoft\OneDrive\OneDrive.exe /background`, Signature `Valid` | Normal. |
+| `autoruns-registry.csv`: HKCU Run value `Updater` → `powershell -w hidden -enc SQBFAFgA…`, Flags `suspicious-cmdline` | Malicious until proven otherwise. A hidden window running encoded PowerShell at every logon. |
+| `scheduled-tasks.csv`: `\Microsoft\Windows\UpdateOrchestrator\Reboot`, Flags `target-missing` | Usually benign: some built-in tasks point at files that only exist on certain builds. Check the author and the registration date. |
+| `scheduled-tasks.csv`: any row with Flags `hidden-task` | Serious. Legitimate software doesn't remove a task's security descriptor. |
+
+To check a flagged file, copy its value from the `SHA256` column and search it on
+[VirusTotal](https://www.virustotal.com/). Searching a hash reveals nothing about the
+file. Don't upload the file itself if it might contain sensitive data.
 
 ## What it does not do
 
 - It doesn't read locked files (Amcache.hve, NTUSER.DAT of logged-off users, `$MFT`) or
   capture memory. For those, use a Velociraptor offline collector or KAPE (see
-  [analysis](../../analysis/README.md)), and a memory acquisition tool if memory matters.
+  [analysis](../../analysis/README.md#deeper-collection-velociraptor-and-uac)), and a
+  memory acquisition tool if memory matters.
+- It doesn't copy executables. To scan a flagged file with YARA-X or Loki-RS, copy it
+  off separately (see [what to scan](../../analysis/README.md#files-on-disk-yara-x-and-loki-rs)).
 - Only **loaded** user hives are checked for Run keys, so users who aren't logged on are
   skipped. Their persistence shows up in Autoruns run offline or in a Velociraptor collection.
 - It doesn't remediate. Collect first, decide later.

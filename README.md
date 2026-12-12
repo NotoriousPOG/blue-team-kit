@@ -38,36 +38,69 @@ flowchart TD
 
 ## Quick start
 
-**1. Set up your analysis workstation** (Linux, or Windows with PowerShell):
+**1. Set up your analysis workstation.** This is a clean machine you trust, not the
+suspect host. It downloads every tool, checks each against a pinned SHA-256, and builds
+the Sigma packs.
 
 ```bash
-git clone https://github.com/NotoriousPOG/blue-team-kit.git && cd blue-team-kit
-tools/fetch-tools.sh        # Windows: tools\fetch-tools.ps1  (downloads + verifies every tool)
-sigma/build-packs.sh        # builds the Windows and Linux Sigma packs
+# Linux (bash or zsh)
+git clone https://github.com/NotoriousPOG/blue-team-kit.git ~/blue-team-kit && cd ~/blue-team-kit
+tools/fetch-tools.sh        # download and verify every tool into tools/bin/
+sigma/build-packs.sh        # build the Windows and Linux Sigma packs
+source tools/env.sh         # one variable per tool: $HAYABUSA, $CHAINSAW, $YR…
 ```
-
-**2. Collect from the suspect endpoint.** Copy `triage/` over on read-only media, or run it remotely:
 
 ```powershell
-# Windows (elevated)
-powershell -ExecutionPolicy Bypass -File .\Invoke-Triage.ps1 -OutputPath E:\cases\INC1234
+# Windows PowerShell
+git clone https://github.com/NotoriousPOG/blue-team-kit.git C:\blue-team-kit; cd C:\blue-team-kit
+Set-ExecutionPolicy -Scope Process Bypass   # allow the kit's unsigned scripts in this window only
+.\tools\fetch-tools.ps1      # also fetches Sysinternals Autoruns and Sigcheck
+.\sigma\build-packs.ps1
+. .\tools\env.ps1            # note the leading dot and space
+```
+
+The hunts in `hunts/` are already converted. You only need [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and bash (Linux, WSL or Git Bash) to regenerate them with `sigma/convert.sh`.
+
+**2. Collect from the suspect endpoint.** Copy `triage/` over on read-only media, or run
+it remotely (see the [Windows](triage/windows/README.md#running-it) and
+[Linux](triage/linux/README.md#running-it) guides).
+
+```powershell
+# Windows, elevated, with the kit on E:. Writes E:\cases\INC1234\ and E:\cases\INC1234.zip
+powershell -ExecutionPolicy Bypass -File E:\blue-team-kit\triage\windows\Invoke-Triage.ps1 -OutputPath E:\cases\INC1234
 ```
 
 ```bash
-# Linux
-sudo ./triage.sh -o /mnt/usb/INC1234
+# Linux, as root, with the kit on /mnt/usb. Writes /mnt/usb/INC1234/ and /mnt/usb/INC1234.tar.gz
+sudo /mnt/usb/blue-team-kit/triage/linux/triage.sh -o /mnt/usb/INC1234
 ```
 
-**3. Analyse.** Back on your workstation, filter the CSV/TSV files to rows with
-**Flags**, then build a timeline from the exported event logs:
+Both print the archive's SHA-256. Put it in your case notes.
+
+**3. Analyse on your workstation.** Unpack the archive, read the rows with **Flags**
+first, then build a timeline from the event logs. For a Windows archive:
 
 ```bash
-cd tools/bin/hayabusa
-./hayabusa-*-lin-x64-musl dfir-timeline -d ~/cases/INC1234/evtx -r ./rules -w -m high -o timeline.csv
+mkdir -p ~/cases/INC1234 && unzip -q /mnt/usb/INC1234.zip -d ~/cases/INC1234
+CASE=~/cases/INC1234
+"$HAYABUSA" dfir-timeline -d "$CASE/evtx" -w -m high -o "$CASE/hayabusa-high.csv"
 ```
 
-**4. Scope.** Take the hashes, paths, IPs and accounts you found, and search for them
-everywhere with the [hunt pack](hunts/README.md) for your SIEM or EDR.
+```powershell
+Expand-Archive E:\cases\INC1234.zip -DestinationPath C:\cases\INC1234
+$CASE = 'C:\cases\INC1234'
+& $HAYABUSA dfir-timeline -d "$CASE\evtx" -w -m high -o "$CASE\hayabusa-high.csv"
+```
+
+A Linux archive unpacks with `tar -xzf INC1234.tar.gz -C ~/cases`. It has no event
+logs, so its Flags and package-integrity results are the place to start.
+
+[analysis/README.md](analysis/README.md) has the full steps for each tool, on Linux and
+Windows, including how to read the output.
+
+**4. Scope.** Search the estate for the hashes, IPs, paths and accounts you found, then
+run the matching behaviour hunts. See [hunts/README.md](hunts/README.md) for both.
 
 ## What's inside
 
@@ -77,15 +110,17 @@ blue-team-kit/
 │   ├── windows/Invoke-Triage.ps1   live triage, PowerShell 5.1+, no installs
 │   └── linux/triage.sh             live triage, bash (Arch, Debian, RHEL families)
 ├── sigma/
-│   ├── build-packs.sh              SigmaHQ release → windows/, linux/, *-triage/ packs
+│   ├── build-packs.sh / .ps1       SigmaHQ release → windows/, linux/, *-triage/ packs
 │   └── convert.sh                  packs → splunk | elastic | esql | sentinel | defender | cortex
 ├── hunts/                          pre-converted triage packs for each target
 ├── tools/
 │   ├── manifest.tsv                pinned versions + SHA-256 for every download
-│   └── fetch-tools.sh / .ps1       download, verify, unpack into tools/bin/
-├── analysis/README.md              exact commands for each tool against collected evidence
+│   ├── fetch-tools.sh / .ps1       download, verify, unpack into tools/bin/
+│   └── env.sh / env.ps1            set $HAYABUSA, $CHAINSAW… so the docs' commands work anywhere
+├── analysis/README.md              how to run each tool on the evidence and read its output
 ├── docs/
 │   ├── playbook.md                 suspected-compromise checklist
+│   ├── glossary.md                 every term and acronym the kit uses
 │   ├── windows-locations.md        where Windows malware hides and persists
 │   └── linux-locations.md          where Linux malware hides and persists
 └── TOOLS.md                        every tool, version, license and why it was chosen
@@ -97,6 +132,7 @@ blue-team-kit/
 | [analysis](analysis/README.md) | Run Hayabusa, Chainsaw, Zircolite, YARA-X, Loki-RS, Velociraptor or UAC |
 | [sigma](sigma/README.md) · [hunts](hunts/README.md) | Use or regenerate detection queries for your SIEM or EDR |
 | [docs/playbook](docs/playbook.md) | Follow an investigation end to end |
+| [docs/glossary](docs/glossary.md) | Look up a term (EVTX, IOC, ASIM, Tarrask, SUID…) |
 | [TOOLS.md](TOOLS.md) | See what's pinned, and how to upgrade |
 
 ## Which tool when
@@ -106,10 +142,10 @@ blue-team-kit/
 | Is this one machine compromised, right now? | `triage/` script, then review Flags |
 | What happened, in time order? | Hayabusa `dfir-timeline` on the collected `evtx/` folder |
 | Do any Sigma rules fire on these logs? | Hayabusa or Chainsaw (Windows EVTX); Zircolite (EVTX, auditd, Sysmon for Linux) |
-| Is there known malware on disk? | YARA-X with YARA Forge rules, or Loki-RS |
-| Does it appear anywhere else in the estate? | The `hunts/` pack for your SIEM or EDR, scoped to the indicator |
-| I need locked files ($MFT, Amcache) or a full forensic collection | Velociraptor offline collector (Windows) or UAC (Linux/Unix) |
-| What persists on this Windows box, with VirusTotal context? | Sysinternals Autoruns, or `autorunsc -a * -c -h -s -v` |
+| Is there known malware on disk? | Loki-RS for a broad sweep; YARA-X for targeted rules |
+| Does it appear anywhere else in the estate? | Indicator searches, then the behaviour hunts for your SIEM or EDR ([hunts/](hunts/README.md)) |
+| I need locked files ($MFT, Amcache) or a full forensic collection | Velociraptor offline collector (Windows, Linux, macOS) or UAC (Linux and other Unix-like systems) |
+| What persists on this Windows box, with VirusTotal context? | Sysinternals Autoruns (`& $AUTORUNSC -accepteula -a * -c -h -s -v > autoruns.csv`) |
 
 ## Ground rules
 

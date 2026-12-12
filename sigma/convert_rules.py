@@ -37,6 +37,11 @@ def write_result(result, out: Path, fmt: str) -> None:
     elif isinstance(result, list) and all(isinstance(r, str) for r in result):
         text = "\n\n".join(result)
     elif isinstance(result, list) and fmt.endswith("ndjson"):
+        # Import rules disabled: hundreds of untuned rules switched on at once would flood
+        # the alert queue. Enable the ones you've tested.
+        for r in result:
+            if isinstance(r, dict) and "enabled" in r:
+                r["enabled"] = False
         text = "\n".join(json.dumps(r) for r in result)
     else:
         text = json.dumps(result, indent=2)

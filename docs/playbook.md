@@ -2,7 +2,8 @@
 
 A vendor-neutral checklist. Adapt it to your organisation's incident response plan,
 which takes precedence. If you have an EDR, start with its alert and process tree, and
-use this kit for anything the EDR can't show you.
+use this kit for anything the EDR can't show you. Terms are explained in the
+[glossary](glossary.md).
 
 ## 0. Before you touch the machine
 
@@ -29,28 +30,38 @@ use this kit for anything the EDR can't show you.
 - [ ] Use a **network logon** (PowerShell remoting, SSH, EDR live response). Avoid RDP or
       console logons with privileged accounts on the suspect host.
 - [ ] Run the triage script from read-only media, writing to external media or a share:
-      - Windows: `Invoke-Triage.ps1 -OutputPath <external>`
-      - Linux: `sudo triage.sh -o <external>`
+      - Windows: `triage\windows\Invoke-Triage.ps1 -OutputPath <external>` ([guide](../triage/windows/README.md))
+      - Linux: `sudo triage/linux/triage.sh -o <external>` ([guide](../triage/linux/README.md))
 - [ ] Record the archive's SHA-256 in the case notes.
 - [ ] If memory matters (fileless malware, credential theft, injected code), capture it
       **before** anything else changes. Use WinPmem or Magnet RAM Capture on Windows, AVML or LiME on Linux.
 - [ ] If it's confirmed or likely real, take a deeper collection: a Velociraptor offline
-      collector (Windows) or UAC (Linux).
+      collector (Windows, Linux) or UAC (Linux and other Unix-like systems). See
+      [deeper collection](../analysis/README.md#deeper-collection-velociraptor-and-uac).
 
 ## 3. Analyse (on a clean machine)
 
+Copy the archive off, check its SHA-256, and unpack it (see
+[before you start](../analysis/README.md#before-you-start)).
+
 - [ ] Triage **Flags** first. See [triage/windows](../triage/windows/README.md#reading-the-results)
       and [triage/linux](../triage/linux/README.md#reading-the-results).
-- [ ] Event-log timeline: Hayabusa `dfir-timeline -m high` over `evtx/`.
-- [ ] Linux: package-integrity output, `systemd-exec.tsv`, cron, shell init, `authorized_keys`.
-- [ ] YARA (YARA-X with YARA Forge) over suspicious files.
+- [ ] Event-log timeline: [Hayabusa](../analysis/README.md#hayabusa-timeline-and-detections-start-here)
+      `dfir-timeline -m high` over `evtx/`, then `-m medium` around the times that matter.
+- [ ] Linux: package-integrity output, `systemd-exec.tsv`, cron, shell init, `authorized_keys`,
+      and [Zircolite](../analysis/README.md#linux-logs) if auditd was running.
+- [ ] Loki-RS or YARA-X over the triage folder and any files you copied off
+      ([what to scan](../analysis/README.md#files-on-disk-yara-x-and-loki-rs)).
 - [ ] Build the story: **initial access → execution → persistence → what it did → when.**
       Note the earliest malicious timestamp you can prove.
 - [ ] Extract indicators: hashes, file paths, domains, IPs, account names, task and service names.
 
 ## 4. Scope
 
-- [ ] Search the whole estate for each indicator (SIEM or EDR; [hunts/](../hunts/README.md)).
+- [ ] Search the whole estate for each indicator
+      ([indicator searches](../hunts/README.md#indicator-searches) for your SIEM or EDR).
+- [ ] Run the [behaviour hunts](../hunts/README.md#behaviour-hunts-using-the-packs) for the
+      techniques you saw, across the same time window.
 - [ ] Check what the affected accounts touched elsewhere (logons, VPN, email, cloud).
 - [ ] Assume there is more than one machine until the searches show otherwise.
 

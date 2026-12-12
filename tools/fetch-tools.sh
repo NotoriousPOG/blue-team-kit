@@ -66,7 +66,7 @@ while IFS=$'\t' read -r name version platform type sha256 url; do
   # Make the unpacked Linux binaries executable (zip archives drop the mode bit).
   [[ "$PLATFORM" == linux-* ]] && find "$dest" -maxdepth 3 -type f \( -name '*-lin-*' -o -name 'chainsaw' -o -name 'yr' -o -name 'loki*' -o -name 'zircolite*' -o -name 'uac' \) -exec chmod +x {} + 2>/dev/null || true
   echo "$version $sha256" > "$dest/.installed"
-  echo "verified $name $version -> ${dest#$here/}"
+  echo "verified $name $version -> ${dest#"$here"/}"
 done < "$manifest"
 
 exit "$failed"
