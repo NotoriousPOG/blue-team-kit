@@ -23,14 +23,17 @@ Windows and Linux, and for hunting across your logs with community detection rul
 ## How it fits together
 
 ```mermaid
-flowchart LR
-    A[Suspect endpoint] -->|triage/ scripts<br/>read-only| B[Hashed archive<br/>CSV/TSV + evtx + configs]
-    B --> C{Analysis workstation}
-    C -->|Flags| D[Persistence, odd processes,<br/>unsigned files]
-    C -->|Hayabusa · Chainsaw · Zircolite| E[Sigma hits &<br/>event timeline]
-    C -->|YARA-X · Loki-RS| F[Known malware<br/>on disk]
-    D & E & F --> G[Indicators]
-    G -->|hunts/ for your SIEM or EDR| H[Is it anywhere else?]
+%%{init: {"flowchart": {"wrappingWidth": 320, "padding": 20}}}%%
+flowchart TD
+    A["Suspect endpoint"] --> B["1. Collect<br/>triage script, read-only"]
+    B --> C["Hashed archive<br/>CSVs, event logs, configs"]
+    C --> D["2a. Review Flags<br/>persistence, processes, files"]
+    C --> E["2b. Sigma and timeline<br/>Hayabusa, Chainsaw, Zircolite"]
+    C --> F["2c. Scan for malware<br/>YARA-X, Loki-RS"]
+    D --> G["Indicators<br/>hashes, paths, IPs, accounts"]
+    E --> G
+    F --> G
+    G --> H["3. Hunt the estate<br/>hunts/ for your SIEM or EDR"]
 ```
 
 ## Quick start
