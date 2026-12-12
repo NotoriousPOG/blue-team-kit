@@ -166,17 +166,6 @@ blue-team-kit/
   `sigma/build-packs.sh && sigma/convert.sh all`.
 - Between releases, `hayabusa update-rules` and `loki-util update` refresh those tools' own rules.
 
-## Credits and third-party licenses
-
-This kit downloads and orchestrates other people's work. None of it is redistributed
-here except the converted hunts.
-
-- **Detection rules:** [SigmaHQ](https://github.com/SigmaHQ/sigma) contributors, under the
-  [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License). Every
-  converted hunt in `hunts/` keeps its rule's author and ID, as the license requires.
-- **Tools:** each keeps its own license (RPL-1.5, GPL-3.0, LGPL-3.0, AGPL-3.0, Apache-2.0,
-  BSD-3-Clause). See [TOOLS.md](TOOLS.md) for the full list and links.
-
 ## Further reading
 
 - [fabacab/awesome-cybersecurity-blueteam](https://github.com/fabacab/awesome-cybersecurity-blueteam):
