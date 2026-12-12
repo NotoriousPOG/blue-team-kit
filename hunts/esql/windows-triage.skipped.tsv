@@ -1,0 +1,11 @@
+rule	reason
+builtin/application/Other/win_av_relevant_match.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/msexchange/win_exchange_proxylogon_oabvirtualdir.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/msexchange/win_exchange_proxyshell_certificate_generation.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/msexchange/win_exchange_proxyshell_mailbox_export.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/msexchange/win_exchange_proxyshell_remove_mailbox_export.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/msexchange/win_exchange_set_oabvirtualdirectory_externalurl.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/servicebus/win_hybridconnectionmgr_svc_running.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/system/netlogon/win_system_possible_zerologon_exploitation_using_wellknown_tools.yml	String value expressions are not supported by the backend. (while converting rule None)
+builtin/win_alert_mimikatz_keywords.yml	String value expressions are not supported by the backend. (while converting rule None)
+sysmon/sysmon_config_modification_status.yml	String value expressions are not supported by the backend. (while converting rule None)

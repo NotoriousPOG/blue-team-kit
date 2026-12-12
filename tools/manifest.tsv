@@ -1,0 +1,16 @@
+name	version	platform	type	sha256	url
+hayabusa	4.5.2	linux-x64	zip	cc9c2e6fd45157f471ba5b79863f0e1981457ee965b1ce99273d46bf88b01274	https://github.com/Yamato-Security/hayabusa/releases/download/v4.5.2/hayabusa-4.5.2-lin-x64-musl.zip
+hayabusa	4.5.2	windows-x64	zip	eeac5b15f40647ad478f1c2d33d41cc671eff61c718cefef1583b872fbdc4c0c	https://github.com/Yamato-Security/hayabusa/releases/download/v4.5.2/hayabusa-4.5.2-win-x64.zip
+chainsaw	2.18.1	linux-x64	tar.gz	903c993dcf43455992863437b0215e6d79a7746d6a362c50401ed3373073f901	https://github.com/WithSecureOpenSource/chainsaw/releases/download/v2.18.1/chainsaw_x86_64-unknown-linux-gnu.tar.gz
+chainsaw	2.18.1	windows-x64	zip	edc23cd06374f3fde5d85e7ac19de7db6514f83a8c2cce2d302e7ae17763853c	https://github.com/WithSecureOpenSource/chainsaw/releases/download/v2.18.1/chainsaw_x86_64-pc-windows-msvc.zip
+zircolite	4.10.2	linux-x64	zip	21c5a634672a47bcb6ceb81d94d1e67e3c51f09874bc3527da34e3746aa1b2fc	https://github.com/wagga40/Zircolite/releases/download/v4.10.2/Zircolite-4.10.2-linux-x64.zip
+zircolite	4.10.2	windows-x64	zip	b6323a7391d46c3e208edf1365dcd181b3d9ec7906de9bc4c35b858c475ac486	https://github.com/wagga40/Zircolite/releases/download/v4.10.2/Zircolite-4.10.2-windows-x64.zip
+yara-x	1.25.0	linux-x64	tar.gz	d41f47bf8f22fd68c70ca4d72c1d26276a81b247b23afb48acc19944ac2a3cd8	https://github.com/VirusTotal/yara-x/releases/download/v1.25.0/yara-x-v1.25.0-x86_64-unknown-linux-gnu.tar.gz
+yara-x	1.25.0	windows-x64	zip	9798c3bcb81652df005f00b9b72e92732c998e925a2973dbd2558ad6f5ccc0ea	https://github.com/VirusTotal/yara-x/releases/download/v1.25.0/yara-x-v1.25.0-x86_64-pc-windows-msvc.zip
+loki-rs	2.13.1	linux-x64	tar.gz	ad8ccb7df33ce53b290a7c173b6ea895f6077b39ca7a11bc8ef8b74fe130134a	https://github.com/Neo23x0/Loki-RS/releases/download/v2.13.1/loki-linux-x86_64-v2.13.1.tar.gz
+loki-rs	2.13.1	windows-x64	zip	057a213435e3f465be8826f9914d9fcd605f370368d462fe6791f7d0758ddf49	https://github.com/Neo23x0/Loki-RS/releases/download/v2.13.1/loki-windows-x86_64-v2.13.1.zip
+velociraptor	0.77.4	linux-x64	gz	dc093453cd9e2da8778fed58f165fdc040f9484fd199814b6ddb0fc29b665b10	https://github.com/Velocidex/velociraptor/releases/download/v0.77.4/velociraptor-v0.77.4-linux-amd64-musl.gz
+velociraptor	0.77.4	windows-x64	gz	e90820fc0a129bb76e9990560d8620d4a3b7759a902e473c9887e8bcbe128512	https://github.com/Velocidex/velociraptor/releases/download/v0.77.4/velociraptor-v0.77.4-windows-amd64.exe.gz
+uac	3.5.0	any	tar.gz	2c1aec27e5194453ed51e355a0c7c4bd1fe62274caca701f9b00be64544200bb	https://github.com/tclahr/uac/releases/download/v3.5.0/uac-3.5.0.tar.gz
+yara-forge-core	20261206	any	zip	edcf7089d95c724bd878dd67f8465989ef081757ccf521e7138db6ec0fabd871	https://github.com/YARAHQ/yara-forge/releases/download/20261206/yara-forge-rules-core.zip
+sigma-rules	r2026-07-01	any	zip	188b56f8f4bf69b26c0201b4f192edbe8fef165c38b7ff9a9eafc3fe4f5f72ae	https://github.com/SigmaHQ/sigma/releases/download/r2026-07-01/sigma_core%2B.zip

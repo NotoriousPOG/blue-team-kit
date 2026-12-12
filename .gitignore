@@ -1,0 +1,13 @@
+# Downloaded tools and rules (re-create with tools/fetch-tools.*)
+tools/bin/
+tools/downloads/
+
+# Generated Sigma packs (re-create with sigma/build-packs.sh)
+sigma/packs/
+sigma/.venv/
+__pycache__/
+
+# Triage output never belongs in the repo: it can contain personal and sensitive data
+triage-*/
+triage-*.zip
+triage-*.tar.gz

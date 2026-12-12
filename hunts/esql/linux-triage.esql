@@ -1,0 +1,234 @@
+// [CRITICAL] Possible Coin Miner CPU Priority Param
+// rule: auditd/execve/lnx_auditd_coinminer.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 071d5e5a-9cef-47ec-bc4e-a42e34d8d0ed, DRL 1.1)
+from * metadata _id, _index, _version | where starts_with(a1, "--cpu-priority") or starts_with(a2, "--cpu-priority") or starts_with(a3, "--cpu-priority") or starts_with(a4, "--cpu-priority") or starts_with(a5, "--cpu-priority") or starts_with(a6, "--cpu-priority") or starts_with(a7, "--cpu-priority")
+
+// [HIGH] Linux Keylogging with Pam.d
+// rule: auditd/lnx_auditd_keylogging_with_pam_d.yml
+// Sigma rule by Pawel Mazur (SigmaHQ, id 49aae26c-450e-448b-911d-b3c13d178dfc, DRL 1.1)
+from * metadata _id, _index, _version | where type=="PATH" and (name in ("/etc/pam.d/system-auth", "/etc/pam.d/password-auth")) or type in ("TTY", "USER_TTY")
+
+// [HIGH] Auditing Configuration Changes on Linux Host
+// rule: auditd/path/lnx_auditd_auditing_config_change.yml
+// Sigma rule by Mikhail Larin, oscd.community (SigmaHQ, id 977ef627-4539-4875-adf4-ed8f780c4922, DRL 1.1)
+from * metadata _id, _index, _version | where type=="PATH" and (starts_with(name, "/etc/audit/") or name=="/etc/libaudit.conf" or starts_with(name, "/etc/audisp/"))
+
+// [HIGH] BPFDoor Abnormal Process ID or Lock File Accessed
+// rule: auditd/path/lnx_auditd_bpfdoor_file_accessed.yml
+// Sigma rule by Rafal Piasecki (SigmaHQ, id 808146b2-9332-4d78-9416-d7e47012d83d, DRL 1.1)
+from * metadata _id, _index, _version | where type=="PATH" and (name in ("/var/run/aepmonend.pid", "/var/run/auditd.lock", "/var/run/cma.lock", "/var/run/console-kit.pid", "/var/run/consolekit.pid", "/var/run/daemon.pid", "/var/run/hald-addon.pid", "/var/run/hald-smartd.pid", "/var/run/haldrund.pid", "/var/run/hp-health.pid", "/var/run/hpasmlit.lock", "/var/run/hpasmlited.pid", "/var/run/kdevrund.pid", "/var/run/lldpad.lock", "/var/run/mcelog.pid", "/var/run/system.pid", "/var/run/uvp-srv.pid", "/var/run/vmtoolagt.pid", "/var/run/xinetd.lock"))
+
+// [HIGH] Modification of ld.so.preload
+// rule: auditd/path/lnx_auditd_ld_so_preload_mod.yml
+// Sigma rule by E.M. Anhaus (originally from Atomic Blue Detections, Tony Lambert), oscd.community (SigmaHQ, id 4b3cb710-5e83-4715-8c45-8b2b5b3e5751, DRL 1.1)
+from * metadata _id, _index, _version | where type=="PATH" and name=="/etc/ld.so.preload"
+
+// [HIGH] Logging Configuration Changes on Linux Host
+// rule: auditd/path/lnx_auditd_logging_config_change.yml
+// Sigma rule by Mikhail Larin, oscd.community (SigmaHQ, id c830f15d-6f6e-430f-8074-6f73d6807841, DRL 1.1)
+from * metadata _id, _index, _version | where type=="PATH" and (name in ("/etc/syslog.conf", "/etc/rsyslog.conf", "/etc/syslog-ng/syslog-ng.conf"))
+
+// [HIGH] Disable System Firewall
+// rule: auditd/service_stop/lnx_auditd_disable_system_firewall.yml
+// Sigma rule by Pawel Mazur (SigmaHQ, id 53059bc0-1472-438b-956a-7508a94a91f0, DRL 1.1)
+from * metadata _id, _index, _version | where type=="SERVICE_STOP" and (unit in ("firewalld", "iptables", "ufw"))
+
+// [HIGH] Loading of Kernel Module via Insmod
+// rule: auditd/syscall/lnx_auditd_load_module_insmod.yml
+// Sigma rule by Pawel Mazur (SigmaHQ, id 106d7cbd-80ff-4985-b682-a7043e5acb72, DRL 1.1)
+from * metadata _id, _index, _version | where type=="SYSCALL" and comm=="insmod" and exe=="/usr/bin/kmod"
+
+// [CRITICAL] Webshell Remote Command Execution
+// rule: auditd/syscall/lnx_auditd_web_rce.yml
+// Sigma rule by Ilyas Ochkov, Beyu Denis, oscd.community (SigmaHQ, id c0d3734d-330f-4a03-aae2-65dacc6a8222, DRL 1.1)
+from * metadata _id, _index, _version | where type=="SYSCALL" and (SYSCALL in ("execve", "execveat")) and euid==33
+
+// [HIGH] Triple Cross eBPF Rootkit Default LockFile
+// rule: file_event/file_event_lnx_triple_cross_rootkit_lock_file.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id c0239255-822c-4630-b7f1-35362bcb8f44, DRL 1.1)
+from * metadata _id, _index, _version | where TargetFilename=="/tmp/rootlog"
+
+// [HIGH] Triple Cross eBPF Rootkit Default Persistence
+// rule: file_event/file_event_lnx_triple_cross_rootkit_persistence.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 1a2ea919-d11d-4d1e-8535-06cda13be20f, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(TargetFilename, "ebpfbackdoor")
+
+// [CRITICAL] Linux Reverse Shell Indicator
+// rule: network_connection/net_connection_lnx_back_connect_shell_dev.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 83dcd9f6-9ca8-4af7-a16e-a1c7a6b51871, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/bin/bash") and not (DestinationIp in ("127.0.0.1", "0.0.0.0"))
+
+// [HIGH] Linux Crypto Mining Pool Connections
+// rule: network_connection/net_connection_lnx_crypto_mining_indicators.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id a46c93b7-55ed-4d27-a41b-c259456c4746, DRL 1.1)
+from * metadata _id, _index, _version | where DestinationHostname in ("pool.minexmr.com", "fr.minexmr.com", "de.minexmr.com", "sg.minexmr.com", "ca.minexmr.com", "us-west.minexmr.com", "pool.supportxmr.com", "mine.c3pool.com", "xmr-eu1.nanopool.org", "xmr-eu2.nanopool.org", "xmr-us-east1.nanopool.org", "xmr-us-west1.nanopool.org", "xmr-asia1.nanopool.org", "xmr-jp1.nanopool.org", "xmr-au1.nanopool.org", "xmr.2miners.com", "xmr.hashcity.org", "xmr.f2pool.com", "xmrpool.eu", "pool.hashvault.pro", "moneroocean.stream", "monerocean.stream")
+
+// [HIGH] Communication To LocaltoNet Tunneling Service Initiated - Linux
+// rule: network_connection/net_connection_lnx_domain_localtonet_tunnel.yml
+// Sigma rule by Andreas Braathen (mnemonic.io) (SigmaHQ, id c4568f5d-131f-4e78-83d4-45b2da0ec4f1, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(DestinationHostname, ".localto.net") or ends_with(DestinationHostname, ".localtonet.com")) and Initiated=="true"
+
+// [HIGH] Communication To Ngrok Tunneling Service - Linux
+// rule: network_connection/net_connection_lnx_ngrok_tunnel.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 19bf6fdb-7721-4f3d-867f-53467f6a5db6, DRL 1.1)
+from * metadata _id, _index, _version | where DestinationHostname like "*tunnel.us.ngrok.com*" or DestinationHostname like "*tunnel.eu.ngrok.com*" or DestinationHostname like "*tunnel.ap.ngrok.com*" or DestinationHostname like "*tunnel.au.ngrok.com*" or DestinationHostname like "*tunnel.sa.ngrok.com*" or DestinationHostname like "*tunnel.jp.ngrok.com*" or DestinationHostname like "*tunnel.in.ngrok.com*"
+
+// [HIGH] Potentially Suspicious Malware Callback Communication - Linux
+// rule: network_connection/net_connection_lnx_susp_malware_callback_port.yml
+// Sigma rule by hasselj (SigmaHQ, id dbfc7c98-04ab-4ab7-aa94-c74d22aa7376, DRL 1.1)
+from * metadata _id, _index, _version | where Initiated=="true" and (DestinationPort in (888, 999, 2200, 2222, 4000, 4444, 6789, 8531, 50501, 51820)) and not (cidr_match(DestinationIp, "127.0.0.0/8") or cidr_match(DestinationIp, "10.0.0.0/8") or cidr_match(DestinationIp, "172.16.0.0/12") or cidr_match(DestinationIp, "192.168.0.0/16") or cidr_match(DestinationIp, "169.254.0.0/16") or cidr_match(DestinationIp, "::1/128") or cidr_match(DestinationIp, "fe80::/10") or cidr_match(DestinationIp, "fc00::/7"))
+
+// [HIGH] Suspicious Invocation of Shell via AWK - Linux
+// rule: process_creation/proc_creation_lnx_awk_shell_spawn.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 8c1a5675-cb85-452f-a298-b01b22a51856, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(Image, "/awk") or ends_with(Image, "/gawk") or ends_with(Image, "/mawk") or ends_with(Image, "/nawk")) and CommandLine like "*BEGIN {system*" and (CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/zsh*")
+
+// [HIGH] Capsh Shell Invocation - Linux
+// rule: process_creation/proc_creation_lnx_capsh_shell_invocation.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id db1ac3be-f606-4e3a-89e0-9607cbe6b98a, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/capsh") and ends_with(CommandLine, " --")
+
+// [HIGH] Syslog Clearing or Removal Via System Utilities
+// rule: process_creation/proc_creation_lnx_clear_syslog.yml
+// Sigma rule by Max Altgelt (Nextron Systems), Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC (SigmaHQ, id 3fcc9b35-39e4-44c0-a2ad-9e82b6902b31, DRL 1.1)
+from * metadata _id, _index, _version | where CommandLine like "*/var/log/syslog*" and (ends_with(Image, "/rm") and (CommandLine like "* -r *" or CommandLine like "* -f *" or CommandLine like "* -rf *" or CommandLine like "*/var/log/syslog*") or ends_with(Image, "/unlink") or ends_with(Image, "/mv") or ends_with(Image, "/truncate") and CommandLine like "*0 *" and CommandLine like "*/var/log/syslog*" and (CommandLine like "*-s *" or CommandLine like "*-c *" or CommandLine like "*--size*") or ends_with(Image, "/ln") and CommandLine like "*/dev/null *" and CommandLine like "*/var/log/syslog*" and (CommandLine like "*-sf *" or CommandLine like "*-sfn *" or CommandLine like "*-sfT *") or ends_with(Image, "/cp") and CommandLine like "*/dev/null*" or ends_with(Image, "/shred") and CommandLine like "*-u *") or CommandLine like "* > /var/log/syslog*" or CommandLine like "* >/var/log/syslog*" or CommandLine like "* >| /var/log/syslog*" or CommandLine like "*: > /var/log/syslog*" or CommandLine like "*:> /var/log/syslog*" or CommandLine like "*:>/var/log/syslog*" or CommandLine like "*>|/var/log/syslog*" or CommandLine like "*journalctl --vacuum*" or CommandLine like "*journalctl --rotate*"
+
+// [HIGH] Copy Passwd Or Shadow From TMP Path
+// rule: process_creation/proc_creation_lnx_cp_passwd_or_shadow_tmp.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id fa4aaed5-4fe0-498d-bbc0-08e3346387ba, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/cp") and CommandLine like "*/tmp/*" and (CommandLine like "*passwd*" or CommandLine like "*shadow*")
+
+// [HIGH] Linux Crypto Mining Indicators
+// rule: process_creation/proc_creation_lnx_crypto_mining.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 9069ea3c-b213-4c52-be13-86506a227ab1, DRL 1.1)
+from * metadata _id, _index, _version | where CommandLine like "* --cpu-priority=*" or CommandLine like "*--donate-level=0*" or CommandLine like "* -o pool.*" or CommandLine like "* --nicehash*" or CommandLine like "* --algo=rx/0 *" or CommandLine like "*stratum+tcp://*" or CommandLine like "*stratum+udp://*" or CommandLine like "*sh -c /sbin/modprobe msr allow_writes=on*" or CommandLine like "*LS1kb25hdGUtbGV2ZWw9*" or CommandLine like "*0tZG9uYXRlLWxldmVsP*" or CommandLine like "*tLWRvbmF0ZS1sZXZlbD*" or CommandLine like "*c3RyYXR1bSt0Y3A6Ly*" or CommandLine like "*N0cmF0dW0rdGNwOi8v*" or CommandLine like "*zdHJhdHVtK3RjcDovL*" or CommandLine like "*c3RyYXR1bSt1ZHA6Ly*" or CommandLine like "*N0cmF0dW0rdWRwOi8v*" or CommandLine like "*zdHJhdHVtK3VkcDovL*"
+
+// [HIGH] Shell Invocation via Env Command - Linux
+// rule: process_creation/proc_creation_lnx_env_shell_invocation.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id bed978f8-7f3a-432b-82c5-9286a9b3031a, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/env") and (CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/zsh*")
+
+// [HIGH] ESXi Admin Permission Assigned To Account Via ESXCLI
+// rule: process_creation/proc_creation_lnx_esxcli_permission_change_admin.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 9691f58d-92c1-4416-8bf3-2edd753ec9cf, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/esxcli") and CommandLine like "*system*" and CommandLine like "* permission *" and CommandLine like "* set*" and CommandLine like "*Admin*"
+
+// [HIGH] Shell Execution via Find - Linux
+// rule: process_creation/proc_creation_lnx_find_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 6adfbf8f-52be-4444-9bac-81b539624146, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/find") and CommandLine like "* . *" and CommandLine like "*-exec*" and (CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/zsh*")
+
+// [HIGH] Shell Execution via Flock - Linux
+// rule: process_creation/proc_creation_lnx_flock_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 4b09c71e-4269-4111-9cdd-107d8867f0cc, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/flock") and CommandLine like "* -u *" and (CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/zsh*")
+
+// [HIGH] Shell Execution GCC  - Linux
+// rule: process_creation/proc_creation_lnx_gcc_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 9b5de532-a757-4d70-946c-1f3e44f48b4d, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(Image, "/c89") or ends_with(Image, "/c99") or ends_with(Image, "/gcc")) and CommandLine like "*-wrapper*" and (CommandLine like "*/bin/bash,-s*" or CommandLine like "*/bin/dash,-s*" or CommandLine like "*/bin/fish,-s*" or CommandLine like "*/bin/sh,-s*" or CommandLine like "*/bin/zsh,-s*")
+
+// [HIGH] Shell Execution via Git - Linux
+// rule: process_creation/proc_creation_lnx_git_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 47b3bbd4-1bf7-48cc-84ab-995362aaa75a, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(ParentImage, "/git") and ParentCommandLine like "* -p *" and ParentCommandLine like "*help*" and (CommandLine like "*bash 0<&1*" or CommandLine like "*dash 0<&1*" or CommandLine like "*sh 0<&1*")
+
+// [HIGH] Potential GobRAT File Discovery Via Grep
+// rule: process_creation/proc_creation_lnx_malware_gobrat_grep_payload_discovery.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id e34cfa0c-0a50-4210-9cb3-5632d08eb041, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/grep") and (CommandLine like "*apached*" or CommandLine like "*frpc*" or CommandLine like "*sshd.sh*" or CommandLine like "*zone.arm*")
+
+// [HIGH] Potential Netcat Reverse Shell Execution
+// rule: process_creation/proc_creation_lnx_netcat_reverse_shell.yml
+// Sigma rule by @d4ns4n_, Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 7f734ed0-4f47-46c0-837f-6ee62505abd9, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(Image, "/nc") or ends_with(Image, "/ncat")) and (CommandLine like "* -c *" or CommandLine like "* -e *") and (CommandLine like "* ash*" or CommandLine like "* bash*" or CommandLine like "* bsh*" or CommandLine like "* csh*" or CommandLine like "* ksh*" or CommandLine like "* pdksh*" or CommandLine like "* sh*" or CommandLine like "* tcsh*" or CommandLine like "*/bin/ash*" or CommandLine like "*/bin/bash*" or CommandLine like "*/bin/bsh*" or CommandLine like "*/bin/csh*" or CommandLine like "*/bin/ksh*" or CommandLine like "*/bin/pdksh*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/tcsh*" or CommandLine like "*/bin/zsh*" or CommandLine like "*$IFSash*" or CommandLine like "*$IFSbash*" or CommandLine like "*$IFSbsh*" or CommandLine like "*$IFScsh*" or CommandLine like "*$IFSksh*" or CommandLine like "*$IFSpdksh*" or CommandLine like "*$IFSsh*" or CommandLine like "*$IFStcsh*" or CommandLine like "*$IFSzsh*")
+
+// [HIGH] Shell Execution via Nice - Linux
+// rule: process_creation/proc_creation_lnx_nice_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 093d68c7-762a-42f4-9f46-95e79142571a, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/nice") and (ends_with(CommandLine, "/bin/bash") or ends_with(CommandLine, "/bin/dash") or ends_with(CommandLine, "/bin/fish") or ends_with(CommandLine, "/bin/sh") or ends_with(CommandLine, "/bin/zsh"))
+
+// [HIGH] Suspicious Nohup Execution
+// rule: process_creation/proc_creation_lnx_nohup_susp_execution.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id 457df417-8b9d-4912-85f3-9dbda39c3645, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/nohup") and CommandLine like "*/tmp/*"
+
+// [HIGH] OMIGOD SCX RunAsProvider ExecuteScript
+// rule: process_creation/proc_creation_lnx_omigod_scx_runasprovider_executescript.yml
+// Sigma rule by Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC (SigmaHQ, id 6eea1bf6-f8d2-488a-a742-e6ef6c1b67db, DRL 1.1)
+from * metadata _id, _index, _version | where User=="root" and LogonId==0 and CurrentDirectory=="/var/opt/microsoft/scx/tmp" and CommandLine like "*/etc/opt/microsoft/scx/conf/tmpdir/scx*"
+
+// [HIGH] OMIGOD SCX RunAsProvider ExecuteShellCommand
+// rule: process_creation/proc_creation_lnx_omigod_scx_runasprovider_executeshellcommand.yml
+// Sigma rule by Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC (SigmaHQ, id 21541900-27a9-4454-9c4c-3f0a4240344a, DRL 1.1)
+from * metadata _id, _index, _version | where User=="root" and LogonId==0 and CurrentDirectory=="/var/opt/microsoft/scx/tmp" and CommandLine like "*/bin/sh*"
+
+// [HIGH] Potential Perl Reverse Shell Execution
+// rule: process_creation/proc_creation_lnx_perl_reverse_shell.yml
+// Sigma rule by @d4ns4n_, Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 259df6bc-003f-4306-9f54-4ff1a08fa38e, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/perl") and CommandLine like "* -e *" and (CommandLine like "*fdopen(*" and CommandLine like "*::Socket::INET*" or CommandLine like "*Socket*" and CommandLine like "*connect*" and CommandLine like "*open*" and CommandLine like "*exec*")
+
+// [HIGH] Potential PHP Reverse Shell
+// rule: process_creation/proc_creation_lnx_php_reverse_shell.yml
+// Sigma rule by @d4ns4n_ (SigmaHQ, id c6714a24-d7d5-4283-a36b-3ffd091d5f7e, DRL 1.1)
+from * metadata _id, _index, _version | where Image like "*/php*" and CommandLine like "* -r *" and CommandLine like "*fsockopen*" and (CommandLine like "*ash*" or CommandLine like "*bash*" or CommandLine like "*bsh*" or CommandLine like "*csh*" or CommandLine like "*ksh*" or CommandLine like "*pdksh*" or CommandLine like "*sh*" or CommandLine like "*tcsh*" or CommandLine like "*zsh*")
+
+// [HIGH] Python Reverse Shell Execution Via PTY And Socket Modules
+// rule: process_creation/proc_creation_lnx_python_reverse_shell.yml
+// Sigma rule by @d4ns4n_, Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 32e62bc7-3de0-4bb1-90af-532978fe42c0, DRL 1.1)
+from * metadata _id, _index, _version | where Image like "*python*" and CommandLine like "* -c *" and CommandLine like "*import*" and CommandLine like "*pty*" and CommandLine like "*socket*" and CommandLine like "*spawn*" and CommandLine like "*.connect*"
+
+// [HIGH] Inline Python Execution - Spawn Shell Via OS System Library
+// rule: process_creation/proc_creation_lnx_python_shell_os_system.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 2d2f44ff-4611-4778-a8fc-323a0e9850cc, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(Image, "/python") or ends_with(Image, "/python2") or ends_with(Image, "/python3") or Image like "*/python2.*" or Image like "*/python3.*") and CommandLine like "* -c *" and CommandLine like "*os.system(*" and (CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/zsh*")
+
+// [HIGH] Shell Invocation Via Ssh - Linux
+// rule: process_creation/proc_creation_lnx_ssh_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 8737b7f6-8df3-4bb7-b1da-06019b99b687, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/ssh") and (CommandLine like "*ProxyCommand=;*" or CommandLine like "*permitlocalcommand=yes*" or CommandLine like "*localhost*") and (CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/zsh*" or CommandLine like "*sh 0<&2 1>&2*" or CommandLine like "*sh 1>&2 0<&2*")
+
+// [HIGH] History File Deletion
+// rule: process_creation/proc_creation_lnx_susp_history_delete.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 1182f3b3-e716-4efa-99ab-d2685d04360f, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(Image, "/rm") or ends_with(Image, "/unlink") or ends_with(Image, "/shred")) and (CommandLine like "*/.bash_history*" or CommandLine like "*/.zsh_history*" or ends_with(CommandLine, "_history") or ends_with(CommandLine, ".history") or ends_with(CommandLine, "zhistory"))
+
+// [HIGH] Linux HackTool Execution
+// rule: process_creation/proc_creation_lnx_susp_hktl_execution.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems), Georg Lauenstein (sure[secure]) (SigmaHQ, id a015e032-146d-4717-8944-7a1884122111, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/crackmapexec") or ends_with(Image, "/havoc") or ends_with(Image, "/merlin-agent") or ends_with(Image, "/merlinServer-Linux-x64") or ends_with(Image, "/msfconsole") or ends_with(Image, "/msfvenom") or ends_with(Image, "/ps-empire server") or ends_with(Image, "/ps-empire") or ends_with(Image, "/sliver-client") or ends_with(Image, "/sliver-server") or ends_with(Image, "/Villain.py") or Image like "*/cobaltstrike*" or Image like "*/teamserver*" or ends_with(Image, "/autorecon") or ends_with(Image, "/httpx") or ends_with(Image, "/legion") or ends_with(Image, "/naabu") or ends_with(Image, "/netdiscover") or ends_with(Image, "/nuclei") or ends_with(Image, "/recon-ng") or Image like "*/sniper*" or ends_with(Image, "/dirb") or ends_with(Image, "/dirbuster") or ends_with(Image, "/eyewitness") or ends_with(Image, "/feroxbuster") or ends_with(Image, "/ffuf") or ends_with(Image, "/gobuster") or ends_with(Image, "/wfuzz") or ends_with(Image, "/whatweb") or ends_with(Image, "/joomscan") or ends_with(Image, "/nikto") or ends_with(Image, "/wpscan") or ends_with(Image, "/aircrack-ng") or ends_with(Image, "/bloodhound-python") or ends_with(Image, "/bpfdos") or ends_with(Image, "/ebpfki") or ends_with(Image, "/evil-winrm") or ends_with(Image, "/hashcat") or ends_with(Image, "/hoaxshell.py") or ends_with(Image, "/hydra") or ends_with(Image, "/john") or ends_with(Image, "/ncrack") or ends_with(Image, "/nxc-ubuntu-latest") or ends_with(Image, "/pidhide") or ends_with(Image, "/pspy32") or ends_with(Image, "/pspy32s") or ends_with(Image, "/pspy64") or ends_with(Image, "/pspy64s") or ends_with(Image, "/setoolkit") or ends_with(Image, "/sqlmap") or ends_with(Image, "/writeblocker") or Image like "*/linpeas*"
+
+// [HIGH] Suspicious Java Children Processes
+// rule: process_creation/proc_creation_lnx_susp_java_children.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id d292e0af-9a18-420c-9525-ec0ac3936892, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(ParentImage, "/java") and (CommandLine like "*/bin/sh*" or CommandLine like "*bash*" or CommandLine like "*dash*" or CommandLine like "*ksh*" or CommandLine like "*zsh*" or CommandLine like "*csh*" or CommandLine like "*fish*" or CommandLine like "*curl*" or CommandLine like "*wget*" or CommandLine like "*python*")
+
+// [HIGH] Linux Recon Indicators
+// rule: process_creation/proc_creation_lnx_susp_recon_indicators.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 0cf7a157-8879-41a2-8f55-388dd23746b7, DRL 1.1)
+from * metadata _id, _index, _version | where CommandLine like "* -name .htpasswd*" or CommandLine like "* -perm -4000 *"
+
+// [HIGH] Shell Execution Of Process Located In Tmp Directory
+// rule: process_creation/proc_creation_lnx_susp_shell_child_process_from_parent_tmp_folder.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id 2fade0b6-7423-4835-9d4f-335b39b83867, DRL 1.1)
+from * metadata _id, _index, _version | where starts_with(ParentImage, "/tmp/") and (ends_with(Image, "/bash") or ends_with(Image, "/csh") or ends_with(Image, "/dash") or ends_with(Image, "/fish") or ends_with(Image, "/ksh") or ends_with(Image, "/sh") or ends_with(Image, "/zsh"))
+
+// [HIGH] Triple Cross eBPF Rootkit Execve Hijack
+// rule: process_creation/proc_creation_lnx_triple_cross_rootkit_execve_hijack.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 0326c3c8-7803-4a0f-8c5c-368f747f7c3e, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/sudo") and CommandLine like "*execve_hijack*"
+
+// [HIGH] Triple Cross eBPF Rootkit Install Commands
+// rule: process_creation/proc_creation_lnx_triple_cross_rootkit_install.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 22236d75-d5a0-4287-bf06-c93b1770860f, DRL 1.1)
+from * metadata _id, _index, _version | where ends_with(Image, "/sudo") and CommandLine like "* tc *" and CommandLine like "* enp0s3 *" and (CommandLine like "* qdisc *" or CommandLine like "* filter *")
+
+// [HIGH] Vim GTFOBin Abuse - Linux
+// rule: process_creation/proc_creation_lnx_vim_shell_execution.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems), Luc Génaux (SigmaHQ, id 7ab8f73a-fcff-428b-84aa-6a5ff7877dea, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(Image, "/rvim") or ends_with(Image, "/vi") or ends_with(Image, "/vim") or ends_with(Image, "/vimdiff")) and (CommandLine like "* --cmd *" or CommandLine like "* -c*") and (CommandLine like "*:!/*" or CommandLine like "*:!$*" or CommandLine like "*:!..*" or CommandLine like "*:lua *" or CommandLine like "*:py *" or CommandLine like "*:shell*" or CommandLine like "*/bin/bash*" or CommandLine like "*/bin/dash*" or CommandLine like "*/bin/fish*" or CommandLine like "*/bin/sh*" or CommandLine like "*/bin/csh*" or CommandLine like "*/bin/ksh*" or CommandLine like "*/bin/zsh*" or CommandLine like "*/bin/tmux*")
+
+// [HIGH] Linux Webshell Indicators
+// rule: process_creation/proc_creation_lnx_webshell_detection.yml
+// Sigma rule by Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 818f7b24-0fba-4c49-a073-8b755573b9c7, DRL 1.1)
+from * metadata _id, _index, _version | where (ends_with(ParentImage, "/httpd") or ends_with(ParentImage, "/lighttpd") or ends_with(ParentImage, "/nginx") or ends_with(ParentImage, "/apache2") or ends_with(ParentImage, "/node") or ends_with(ParentImage, "/caddy") or ParentCommandLine like "*/bin/java*" and ParentCommandLine like "*tomcat*" or ParentCommandLine like "*/bin/java*" and ParentCommandLine like "*websphere*") and (ends_with(Image, "/whoami") or ends_with(Image, "/ifconfig") or ends_with(Image, "/ip") or ends_with(Image, "/bin/uname") or ends_with(Image, "/bin/cat") or ends_with(Image, "/bin/crontab") or ends_with(Image, "/hostname") or ends_with(Image, "/iptables") or ends_with(Image, "/netstat") or ends_with(Image, "/pwd") or ends_with(Image, "/route"))

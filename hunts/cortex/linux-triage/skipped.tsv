@@ -1,0 +1,27 @@
+rule	reason
+auditd/execve/lnx_auditd_binary_padding.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/execve/lnx_auditd_coinminer.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/execve/lnx_auditd_find_cred_in_files.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/lnx_auditd_keylogging_with_pam_d.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/path/lnx_auditd_auditing_config_change.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/path/lnx_auditd_bpfdoor_file_accessed.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/path/lnx_auditd_ld_so_preload_mod.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/path/lnx_auditd_logging_config_change.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/service_stop/lnx_auditd_disable_system_firewall.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/syscall/lnx_auditd_load_module_insmod.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+auditd/syscall/lnx_auditd_web_rce.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/clamav/lnx_clamav_relevant_message.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/guacamole/lnx_guacamole_susp_guacamole.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_apt_equationgroup_lnx.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_buffer_overflows.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_clear_syslog.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_ldso_preload_injection.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_potential_susp_ebpf_activity.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_privileged_user_creation.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_shell_clear_cmd_history.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_shell_susp_commands.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_shell_susp_rev_shells.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_shellshock.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_susp_jexboss.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/lnx_symlink_etc_passwd.yml	Rule type not yet supported by the Cortex XDR Sigma backend
+builtin/syslog/lnx_syslog_susp_named.yml	Rule type not yet supported by the Cortex XDR Sigma backend

@@ -1,0 +1,227 @@
+// [HIGH] Triple Cross eBPF Rootkit Default LockFile
+// rule: file_event/file_event_lnx_triple_cross_rootkit_lock_file.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id c0239255-822c-4630-b7f1-35362bcb8f44, DRL 1.1)
+imFileEvent
+| where TargetFileName =~ "/tmp/rootlog"
+
+// [HIGH] Triple Cross eBPF Rootkit Default Persistence
+// rule: file_event/file_event_lnx_triple_cross_rootkit_persistence.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 1a2ea919-d11d-4d1e-8535-06cda13be20f, DRL 1.1)
+imFileEvent
+| where TargetFileName endswith "ebpfbackdoor"
+
+// [CRITICAL] Linux Reverse Shell Indicator
+// rule: network_connection/net_connection_lnx_back_connect_shell_dev.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 83dcd9f6-9ca8-4af7-a16e-a1c7a6b51871, DRL 1.1)
+imNetworkSession
+| where (SrcProcessName endswith "/bin/bash" or DstProcessName endswith "/bin/bash") and (not((DstIpAddr in~ ("127.0.0.1", "0.0.0.0"))))
+
+// [HIGH] Linux Crypto Mining Pool Connections
+// rule: network_connection/net_connection_lnx_crypto_mining_indicators.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id a46c93b7-55ed-4d27-a41b-c259456c4746, DRL 1.1)
+imNetworkSession
+| where DstHostname in~ ("pool.minexmr.com", "fr.minexmr.com", "de.minexmr.com", "sg.minexmr.com", "ca.minexmr.com", "us-west.minexmr.com", "pool.supportxmr.com", "mine.c3pool.com", "xmr-eu1.nanopool.org", "xmr-eu2.nanopool.org", "xmr-us-east1.nanopool.org", "xmr-us-west1.nanopool.org", "xmr-asia1.nanopool.org", "xmr-jp1.nanopool.org", "xmr-au1.nanopool.org", "xmr.2miners.com", "xmr.hashcity.org", "xmr.f2pool.com", "xmrpool.eu", "pool.hashvault.pro", "moneroocean.stream", "monerocean.stream")
+
+// [HIGH] Communication To LocaltoNet Tunneling Service Initiated - Linux
+// rule: network_connection/net_connection_lnx_domain_localtonet_tunnel.yml
+// Sigma rule by Andreas Braathen (mnemonic.io) (SigmaHQ, id c4568f5d-131f-4e78-83d4-45b2da0ec4f1, DRL 1.1)
+imNetworkSession
+| where (DstHostname endswith ".localto.net" or DstHostname endswith ".localtonet.com") and NetworkDirection =~ "true"
+
+// [HIGH] Communication To Ngrok Tunneling Service - Linux
+// rule: network_connection/net_connection_lnx_ngrok_tunnel.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 19bf6fdb-7721-4f3d-867f-53467f6a5db6, DRL 1.1)
+imNetworkSession
+| where DstHostname contains "tunnel.us.ngrok.com" or DstHostname contains "tunnel.eu.ngrok.com" or DstHostname contains "tunnel.ap.ngrok.com" or DstHostname contains "tunnel.au.ngrok.com" or DstHostname contains "tunnel.sa.ngrok.com" or DstHostname contains "tunnel.jp.ngrok.com" or DstHostname contains "tunnel.in.ngrok.com"
+
+// [HIGH] Potentially Suspicious Malware Callback Communication - Linux
+// rule: network_connection/net_connection_lnx_susp_malware_callback_port.yml
+// Sigma rule by hasselj (SigmaHQ, id dbfc7c98-04ab-4ab7-aa94-c74d22aa7376, DRL 1.1)
+imNetworkSession
+| where (NetworkDirection =~ "true" and (DstPortNumber in~ ("888", "999", "2200", "2222", "4000", "4444", "6789", "8531", "50501", "51820"))) and (not((ipv4_is_in_range(DstIpAddr, "127.0.0.0/8") or ipv4_is_in_range(DstIpAddr, "10.0.0.0/8") or ipv4_is_in_range(DstIpAddr, "172.16.0.0/12") or ipv4_is_in_range(DstIpAddr, "192.168.0.0/16") or ipv4_is_in_range(DstIpAddr, "169.254.0.0/16") or ipv4_is_in_range(DstIpAddr, "::1/128") or ipv4_is_in_range(DstIpAddr, "fe80::/10") or ipv4_is_in_range(DstIpAddr, "fc00::/7"))))
+
+// [HIGH] Suspicious Invocation of Shell via AWK - Linux
+// rule: process_creation/proc_creation_lnx_awk_shell_spawn.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 8c1a5675-cb85-452f-a298-b01b22a51856, DRL 1.1)
+imProcessCreate
+| where ((TargetProcessName endswith "/awk" or TargetProcessName endswith "/gawk" or TargetProcessName endswith "/mawk" or TargetProcessName endswith "/nawk") and TargetProcessCommandLine contains "BEGIN {system") and (TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/zsh")
+
+// [HIGH] Capsh Shell Invocation - Linux
+// rule: process_creation/proc_creation_lnx_capsh_shell_invocation.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id db1ac3be-f606-4e3a-89e0-9607cbe6b98a, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/capsh" and TargetProcessCommandLine endswith " --"
+
+// [HIGH] Syslog Clearing or Removal Via System Utilities
+// rule: process_creation/proc_creation_lnx_clear_syslog.yml
+// Sigma rule by Max Altgelt (Nextron Systems), Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC (SigmaHQ, id 3fcc9b35-39e4-44c0-a2ad-9e82b6902b31, DRL 1.1)
+imProcessCreate
+| where (TargetProcessCommandLine contains "/var/log/syslog" and ((TargetProcessName endswith "/rm" and (TargetProcessCommandLine contains " -r " or TargetProcessCommandLine contains " -f " or TargetProcessCommandLine contains " -rf " or TargetProcessCommandLine contains "/var/log/syslog")) or TargetProcessName endswith "/unlink" or TargetProcessName endswith "/mv" or (TargetProcessName endswith "/truncate" and (TargetProcessCommandLine contains "0 " and TargetProcessCommandLine contains "/var/log/syslog") and (TargetProcessCommandLine contains "-s " or TargetProcessCommandLine contains "-c " or TargetProcessCommandLine contains "--size")) or (TargetProcessName endswith "/ln" and (TargetProcessCommandLine contains "/dev/null " and TargetProcessCommandLine contains "/var/log/syslog") and (TargetProcessCommandLine contains "-sf " or TargetProcessCommandLine contains "-sfn " or TargetProcessCommandLine contains "-sfT ")) or (TargetProcessName endswith "/cp" and TargetProcessCommandLine contains "/dev/null") or (TargetProcessName endswith "/shred" and TargetProcessCommandLine contains "-u "))) or ((TargetProcessCommandLine contains " > /var/log/syslog" or TargetProcessCommandLine contains " >/var/log/syslog" or TargetProcessCommandLine contains " >| /var/log/syslog" or TargetProcessCommandLine contains ": > /var/log/syslog" or TargetProcessCommandLine contains ":> /var/log/syslog" or TargetProcessCommandLine contains ":>/var/log/syslog" or TargetProcessCommandLine contains ">|/var/log/syslog") or (TargetProcessCommandLine contains "journalctl --vacuum" or TargetProcessCommandLine contains "journalctl --rotate"))
+
+// [HIGH] Copy Passwd Or Shadow From TMP Path
+// rule: process_creation/proc_creation_lnx_cp_passwd_or_shadow_tmp.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id fa4aaed5-4fe0-498d-bbc0-08e3346387ba, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/cp" and TargetProcessCommandLine contains "/tmp/" and (TargetProcessCommandLine contains "passwd" or TargetProcessCommandLine contains "shadow")
+
+// [HIGH] Linux Crypto Mining Indicators
+// rule: process_creation/proc_creation_lnx_crypto_mining.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 9069ea3c-b213-4c52-be13-86506a227ab1, DRL 1.1)
+imProcessCreate
+| where TargetProcessCommandLine contains " --cpu-priority=" or TargetProcessCommandLine contains "--donate-level=0" or TargetProcessCommandLine contains " -o pool." or TargetProcessCommandLine contains " --nicehash" or TargetProcessCommandLine contains " --algo=rx/0 " or TargetProcessCommandLine contains "stratum+tcp://" or TargetProcessCommandLine contains "stratum+udp://" or TargetProcessCommandLine contains "sh -c /sbin/modprobe msr allow_writes=on" or TargetProcessCommandLine contains "LS1kb25hdGUtbGV2ZWw9" or TargetProcessCommandLine contains "0tZG9uYXRlLWxldmVsP" or TargetProcessCommandLine contains "tLWRvbmF0ZS1sZXZlbD" or TargetProcessCommandLine contains "c3RyYXR1bSt0Y3A6Ly" or TargetProcessCommandLine contains "N0cmF0dW0rdGNwOi8v" or TargetProcessCommandLine contains "zdHJhdHVtK3RjcDovL" or TargetProcessCommandLine contains "c3RyYXR1bSt1ZHA6Ly" or TargetProcessCommandLine contains "N0cmF0dW0rdWRwOi8v" or TargetProcessCommandLine contains "zdHJhdHVtK3VkcDovL"
+
+// [HIGH] Shell Invocation via Env Command - Linux
+// rule: process_creation/proc_creation_lnx_env_shell_invocation.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id bed978f8-7f3a-432b-82c5-9286a9b3031a, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/env" and (TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/zsh")
+
+// [HIGH] ESXi Admin Permission Assigned To Account Via ESXCLI
+// rule: process_creation/proc_creation_lnx_esxcli_permission_change_admin.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 9691f58d-92c1-4416-8bf3-2edd753ec9cf, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/esxcli" and TargetProcessCommandLine contains "system" and (TargetProcessCommandLine contains " permission " and TargetProcessCommandLine contains " set" and TargetProcessCommandLine contains "Admin")
+
+// [HIGH] Shell Execution via Find - Linux
+// rule: process_creation/proc_creation_lnx_find_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 6adfbf8f-52be-4444-9bac-81b539624146, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/find" and (TargetProcessCommandLine contains " . " and TargetProcessCommandLine contains "-exec")) and (TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/zsh")
+
+// [HIGH] Shell Execution via Flock - Linux
+// rule: process_creation/proc_creation_lnx_flock_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 4b09c71e-4269-4111-9cdd-107d8867f0cc, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/flock" and TargetProcessCommandLine contains " -u ") and (TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/zsh")
+
+// [HIGH] Shell Execution GCC  - Linux
+// rule: process_creation/proc_creation_lnx_gcc_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 9b5de532-a757-4d70-946c-1f3e44f48b4d, DRL 1.1)
+imProcessCreate
+| where ((TargetProcessName endswith "/c89" or TargetProcessName endswith "/c99" or TargetProcessName endswith "/gcc") and TargetProcessCommandLine contains "-wrapper") and (TargetProcessCommandLine contains "/bin/bash,-s" or TargetProcessCommandLine contains "/bin/dash,-s" or TargetProcessCommandLine contains "/bin/fish,-s" or TargetProcessCommandLine contains "/bin/sh,-s" or TargetProcessCommandLine contains "/bin/zsh,-s")
+
+// [HIGH] Shell Execution via Git - Linux
+// rule: process_creation/proc_creation_lnx_git_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 47b3bbd4-1bf7-48cc-84ab-995362aaa75a, DRL 1.1)
+imProcessCreate
+| where (ParentProcessName endswith "/git" or ActingProcessName endswith "/git") and (ActingProcessCommandLine contains " -p " and ActingProcessCommandLine contains "help") and (TargetProcessCommandLine contains "bash 0<&1" or TargetProcessCommandLine contains "dash 0<&1" or TargetProcessCommandLine contains "sh 0<&1")
+
+// [HIGH] Potential GobRAT File Discovery Via Grep
+// rule: process_creation/proc_creation_lnx_malware_gobrat_grep_payload_discovery.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id e34cfa0c-0a50-4210-9cb3-5632d08eb041, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/grep" and (TargetProcessCommandLine contains "apached" or TargetProcessCommandLine contains "frpc" or TargetProcessCommandLine contains "sshd.sh" or TargetProcessCommandLine contains "zone.arm")
+
+// [HIGH] Potential Netcat Reverse Shell Execution
+// rule: process_creation/proc_creation_lnx_netcat_reverse_shell.yml
+// Sigma rule by @d4ns4n_, Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 7f734ed0-4f47-46c0-837f-6ee62505abd9, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/nc" or TargetProcessName endswith "/ncat") and (TargetProcessCommandLine contains " -c " or TargetProcessCommandLine contains " -e ") and (TargetProcessCommandLine contains " ash" or TargetProcessCommandLine contains " bash" or TargetProcessCommandLine contains " bsh" or TargetProcessCommandLine contains " csh" or TargetProcessCommandLine contains " ksh" or TargetProcessCommandLine contains " pdksh" or TargetProcessCommandLine contains " sh" or TargetProcessCommandLine contains " tcsh" or TargetProcessCommandLine contains "/bin/ash" or TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/bsh" or TargetProcessCommandLine contains "/bin/csh" or TargetProcessCommandLine contains "/bin/ksh" or TargetProcessCommandLine contains "/bin/pdksh" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/tcsh" or TargetProcessCommandLine contains "/bin/zsh" or TargetProcessCommandLine contains "$IFSash" or TargetProcessCommandLine contains "$IFSbash" or TargetProcessCommandLine contains "$IFSbsh" or TargetProcessCommandLine contains "$IFScsh" or TargetProcessCommandLine contains "$IFSksh" or TargetProcessCommandLine contains "$IFSpdksh" or TargetProcessCommandLine contains "$IFSsh" or TargetProcessCommandLine contains "$IFStcsh" or TargetProcessCommandLine contains "$IFSzsh")
+
+// [HIGH] Shell Execution via Nice - Linux
+// rule: process_creation/proc_creation_lnx_nice_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 093d68c7-762a-42f4-9f46-95e79142571a, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/nice" and (TargetProcessCommandLine endswith "/bin/bash" or TargetProcessCommandLine endswith "/bin/dash" or TargetProcessCommandLine endswith "/bin/fish" or TargetProcessCommandLine endswith "/bin/sh" or TargetProcessCommandLine endswith "/bin/zsh")
+
+// [HIGH] Suspicious Nohup Execution
+// rule: process_creation/proc_creation_lnx_nohup_susp_execution.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id 457df417-8b9d-4912-85f3-9dbda39c3645, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/nohup" and TargetProcessCommandLine contains "/tmp/"
+
+// [HIGH] OMIGOD SCX RunAsProvider ExecuteScript
+// rule: process_creation/proc_creation_lnx_omigod_scx_runasprovider_executescript.yml
+// Sigma rule by Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC (SigmaHQ, id 6eea1bf6-f8d2-488a-a742-e6ef6c1b67db, DRL 1.1)
+imProcessCreate
+| where TargetUsername =~ "root" and TargetUserSessionId == 0 and TargetProcessCurrentDirectory =~ "/var/opt/microsoft/scx/tmp" and TargetProcessCommandLine contains "/etc/opt/microsoft/scx/conf/tmpdir/scx"
+
+// [HIGH] OMIGOD SCX RunAsProvider ExecuteShellCommand
+// rule: process_creation/proc_creation_lnx_omigod_scx_runasprovider_executeshellcommand.yml
+// Sigma rule by Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research), MSTIC (SigmaHQ, id 21541900-27a9-4454-9c4c-3f0a4240344a, DRL 1.1)
+imProcessCreate
+| where TargetUsername =~ "root" and TargetUserSessionId == 0 and TargetProcessCurrentDirectory =~ "/var/opt/microsoft/scx/tmp" and TargetProcessCommandLine contains "/bin/sh"
+
+// [HIGH] Potential Perl Reverse Shell Execution
+// rule: process_creation/proc_creation_lnx_perl_reverse_shell.yml
+// Sigma rule by @d4ns4n_, Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 259df6bc-003f-4306-9f54-4ff1a08fa38e, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/perl" and TargetProcessCommandLine contains " -e ") and ((TargetProcessCommandLine contains "fdopen(" and TargetProcessCommandLine contains "::Socket::INET") or (TargetProcessCommandLine contains "Socket" and TargetProcessCommandLine contains "connect" and TargetProcessCommandLine contains "open" and TargetProcessCommandLine contains "exec"))
+
+// [HIGH] Potential PHP Reverse Shell
+// rule: process_creation/proc_creation_lnx_php_reverse_shell.yml
+// Sigma rule by @d4ns4n_ (SigmaHQ, id c6714a24-d7d5-4283-a36b-3ffd091d5f7e, DRL 1.1)
+imProcessCreate
+| where TargetProcessName contains "/php" and (TargetProcessCommandLine contains " -r " and TargetProcessCommandLine contains "fsockopen") and (TargetProcessCommandLine contains "ash" or TargetProcessCommandLine contains "bash" or TargetProcessCommandLine contains "bsh" or TargetProcessCommandLine contains "csh" or TargetProcessCommandLine contains "ksh" or TargetProcessCommandLine contains "pdksh" or TargetProcessCommandLine contains "sh" or TargetProcessCommandLine contains "tcsh" or TargetProcessCommandLine contains "zsh")
+
+// [HIGH] Python Reverse Shell Execution Via PTY And Socket Modules
+// rule: process_creation/proc_creation_lnx_python_reverse_shell.yml
+// Sigma rule by @d4ns4n_, Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 32e62bc7-3de0-4bb1-90af-532978fe42c0, DRL 1.1)
+imProcessCreate
+| where TargetProcessName contains "python" and (TargetProcessCommandLine contains " -c " and TargetProcessCommandLine contains "import" and TargetProcessCommandLine contains "pty" and TargetProcessCommandLine contains "socket" and TargetProcessCommandLine contains "spawn" and TargetProcessCommandLine contains ".connect")
+
+// [HIGH] Inline Python Execution - Spawn Shell Via OS System Library
+// rule: process_creation/proc_creation_lnx_python_shell_os_system.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 2d2f44ff-4611-4778-a8fc-323a0e9850cc, DRL 1.1)
+imProcessCreate
+| where ((TargetProcessName endswith "/python" or TargetProcessName endswith "/python2" or TargetProcessName endswith "/python3") or (TargetProcessName contains "/python2." or TargetProcessName contains "/python3.")) and ((TargetProcessCommandLine contains " -c " and TargetProcessCommandLine contains "os.system(") and (TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/zsh"))
+
+// [HIGH] Shell Invocation Via Ssh - Linux
+// rule: process_creation/proc_creation_lnx_ssh_shell_execution.yml
+// Sigma rule by Li Ling, Andy Parkidomo, Robert Rakowski, Blake Hartstein (Bloomberg L.P.) (SigmaHQ, id 8737b7f6-8df3-4bb7-b1da-06019b99b687, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/ssh" and (TargetProcessCommandLine contains "ProxyCommand=;" or TargetProcessCommandLine contains "permitlocalcommand=yes" or TargetProcessCommandLine contains "localhost")) and (TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/zsh" or TargetProcessCommandLine contains "sh 0<&2 1>&2" or TargetProcessCommandLine contains "sh 1>&2 0<&2")
+
+// [HIGH] History File Deletion
+// rule: process_creation/proc_creation_lnx_susp_history_delete.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 1182f3b3-e716-4efa-99ab-d2685d04360f, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/rm" or TargetProcessName endswith "/unlink" or TargetProcessName endswith "/shred") and ((TargetProcessCommandLine contains "/.bash_history" or TargetProcessCommandLine contains "/.zsh_history") or (TargetProcessCommandLine endswith "_history" or TargetProcessCommandLine endswith ".history" or TargetProcessCommandLine endswith "zhistory"))
+
+// [HIGH] Linux HackTool Execution
+// rule: process_creation/proc_creation_lnx_susp_hktl_execution.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems), Georg Lauenstein (sure[secure]) (SigmaHQ, id a015e032-146d-4717-8944-7a1884122111, DRL 1.1)
+imProcessCreate
+| where (TargetProcessName endswith "/crackmapexec" or TargetProcessName endswith "/havoc" or TargetProcessName endswith "/merlin-agent" or TargetProcessName endswith "/merlinServer-Linux-x64" or TargetProcessName endswith "/msfconsole" or TargetProcessName endswith "/msfvenom" or TargetProcessName endswith "/ps-empire server" or TargetProcessName endswith "/ps-empire" or TargetProcessName endswith "/sliver-client" or TargetProcessName endswith "/sliver-server" or TargetProcessName endswith "/Villain.py") or (TargetProcessName contains "/cobaltstrike" or TargetProcessName contains "/teamserver") or (TargetProcessName endswith "/autorecon" or TargetProcessName endswith "/httpx" or TargetProcessName endswith "/legion" or TargetProcessName endswith "/naabu" or TargetProcessName endswith "/netdiscover" or TargetProcessName endswith "/nuclei" or TargetProcessName endswith "/recon-ng") or TargetProcessName contains "/sniper" or (TargetProcessName endswith "/dirb" or TargetProcessName endswith "/dirbuster" or TargetProcessName endswith "/eyewitness" or TargetProcessName endswith "/feroxbuster" or TargetProcessName endswith "/ffuf" or TargetProcessName endswith "/gobuster" or TargetProcessName endswith "/wfuzz" or TargetProcessName endswith "/whatweb") or (TargetProcessName endswith "/joomscan" or TargetProcessName endswith "/nikto" or TargetProcessName endswith "/wpscan") or (TargetProcessName endswith "/aircrack-ng" or TargetProcessName endswith "/bloodhound-python" or TargetProcessName endswith "/bpfdos" or TargetProcessName endswith "/ebpfki" or TargetProcessName endswith "/evil-winrm" or TargetProcessName endswith "/hashcat" or TargetProcessName endswith "/hoaxshell.py" or TargetProcessName endswith "/hydra" or TargetProcessName endswith "/john" or TargetProcessName endswith "/ncrack" or TargetProcessName endswith "/nxc-ubuntu-latest" or TargetProcessName endswith "/pidhide" or TargetProcessName endswith "/pspy32" or TargetProcessName endswith "/pspy32s" or TargetProcessName endswith "/pspy64" or TargetProcessName endswith "/pspy64s" or TargetProcessName endswith "/setoolkit" or TargetProcessName endswith "/sqlmap" or TargetProcessName endswith "/writeblocker") or TargetProcessName contains "/linpeas"
+
+// [HIGH] Suspicious Java Children Processes
+// rule: process_creation/proc_creation_lnx_susp_java_children.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id d292e0af-9a18-420c-9525-ec0ac3936892, DRL 1.1)
+imProcessCreate
+| where (ParentProcessName endswith "/java" or ActingProcessName endswith "/java") and (TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "bash" or TargetProcessCommandLine contains "dash" or TargetProcessCommandLine contains "ksh" or TargetProcessCommandLine contains "zsh" or TargetProcessCommandLine contains "csh" or TargetProcessCommandLine contains "fish" or TargetProcessCommandLine contains "curl" or TargetProcessCommandLine contains "wget" or TargetProcessCommandLine contains "python")
+
+// [HIGH] Linux Recon Indicators
+// rule: process_creation/proc_creation_lnx_susp_recon_indicators.yml
+// Sigma rule by Florian Roth (Nextron Systems) (SigmaHQ, id 0cf7a157-8879-41a2-8f55-388dd23746b7, DRL 1.1)
+imProcessCreate
+| where TargetProcessCommandLine contains " -name .htpasswd" or TargetProcessCommandLine contains " -perm -4000 "
+
+// [HIGH] Shell Execution Of Process Located In Tmp Directory
+// rule: process_creation/proc_creation_lnx_susp_shell_child_process_from_parent_tmp_folder.yml
+// Sigma rule by Joseliyo Sanchez, @Joseliyo_Jstnk (SigmaHQ, id 2fade0b6-7423-4835-9d4f-335b39b83867, DRL 1.1)
+imProcessCreate
+| where (ParentProcessName startswith "/tmp/" or ActingProcessName startswith "/tmp/") and (TargetProcessName endswith "/bash" or TargetProcessName endswith "/csh" or TargetProcessName endswith "/dash" or TargetProcessName endswith "/fish" or TargetProcessName endswith "/ksh" or TargetProcessName endswith "/sh" or TargetProcessName endswith "/zsh")
+
+// [HIGH] Triple Cross eBPF Rootkit Execve Hijack
+// rule: process_creation/proc_creation_lnx_triple_cross_rootkit_execve_hijack.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 0326c3c8-7803-4a0f-8c5c-368f747f7c3e, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/sudo" and TargetProcessCommandLine contains "execve_hijack"
+
+// [HIGH] Triple Cross eBPF Rootkit Install Commands
+// rule: process_creation/proc_creation_lnx_triple_cross_rootkit_install.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 22236d75-d5a0-4287-bf06-c93b1770860f, DRL 1.1)
+imProcessCreate
+| where TargetProcessName endswith "/sudo" and (TargetProcessCommandLine contains " tc " and TargetProcessCommandLine contains " enp0s3 ") and (TargetProcessCommandLine contains " qdisc " or TargetProcessCommandLine contains " filter ")
+
+// [HIGH] Vim GTFOBin Abuse - Linux
+// rule: process_creation/proc_creation_lnx_vim_shell_execution.yml
+// Sigma rule by Nasreddine Bencherchali (Nextron Systems), Luc Génaux (SigmaHQ, id 7ab8f73a-fcff-428b-84aa-6a5ff7877dea, DRL 1.1)
+imProcessCreate
+| where ((TargetProcessName endswith "/rvim" or TargetProcessName endswith "/vi" or TargetProcessName endswith "/vim" or TargetProcessName endswith "/vimdiff") and (TargetProcessCommandLine contains " --cmd " or TargetProcessCommandLine contains " -c")) and (TargetProcessCommandLine contains ":!/" or TargetProcessCommandLine contains ":!$" or TargetProcessCommandLine contains ":!.." or TargetProcessCommandLine contains ":lua " or TargetProcessCommandLine contains ":py " or TargetProcessCommandLine contains ":shell" or TargetProcessCommandLine contains "/bin/bash" or TargetProcessCommandLine contains "/bin/dash" or TargetProcessCommandLine contains "/bin/fish" or TargetProcessCommandLine contains "/bin/sh" or TargetProcessCommandLine contains "/bin/csh" or TargetProcessCommandLine contains "/bin/ksh" or TargetProcessCommandLine contains "/bin/zsh" or TargetProcessCommandLine contains "/bin/tmux")
+
+// [HIGH] Linux Webshell Indicators
+// rule: process_creation/proc_creation_lnx_webshell_detection.yml
+// Sigma rule by Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems) (SigmaHQ, id 818f7b24-0fba-4c49-a073-8b755573b9c7, DRL 1.1)
+imProcessCreate
+| where (((ParentProcessName endswith "/httpd" or ParentProcessName endswith "/lighttpd" or ParentProcessName endswith "/nginx" or ParentProcessName endswith "/apache2" or ParentProcessName endswith "/node" or ParentProcessName endswith "/caddy") or (ActingProcessName endswith "/httpd" or ActingProcessName endswith "/lighttpd" or ActingProcessName endswith "/nginx" or ActingProcessName endswith "/apache2" or ActingProcessName endswith "/node" or ActingProcessName endswith "/caddy")) or (ActingProcessCommandLine contains "/bin/java" and ActingProcessCommandLine contains "tomcat") or (ActingProcessCommandLine contains "/bin/java" and ActingProcessCommandLine contains "websphere")) and (TargetProcessName endswith "/whoami" or TargetProcessName endswith "/ifconfig" or TargetProcessName endswith "/ip" or TargetProcessName endswith "/bin/uname" or TargetProcessName endswith "/bin/cat" or TargetProcessName endswith "/bin/crontab" or TargetProcessName endswith "/hostname" or TargetProcessName endswith "/iptables" or TargetProcessName endswith "/netstat" or TargetProcessName endswith "/pwd" or TargetProcessName endswith "/route")
