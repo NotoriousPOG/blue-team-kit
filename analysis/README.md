@@ -248,11 +248,20 @@ for Windows EVTX.
 
 Zircolite also writes `zircolite.log` in the current folder.
 
-**Read the output.** `zircolite-timeline.csv` is the easiest place to start, with one
-row per hit. Its columns are `Timestamp`, `Computer`, `Level`, `RuleTitle`, `Details`,
-`Tactics` and `Techniques` (MITRE ATT&CK), and `OriginalLogfile`. `zircolite.json`
-holds one entry per rule that fired, with its `title`, `rule_level`, `count` and
-the full events under `matches`.
+**Read the output.** Start with `zircolite.json`. It holds one entry per rule that fired,
+with its `title`, `rule_level`, `count` and the full events under `matches`. This prints
+one line per rule:
+
+```bash
+python3 -c 'import json,sys
+for r in json.load(open(sys.argv[1])): print(r["rule_level"], r["count"], r["title"])' "$CASE/zircolite.json"
+```
+
+`zircolite-timeline.csv` holds *every* event, not just the hits, so it can be hundreds of
+megabytes. Hits are the rows whose `RuleTitle` column is not `-`. Its other columns
+include `Timestamp`, `Computer`, `Level`, `Details`, `Tactics` and `Techniques`
+(MITRE ATT&CK), and `OriginalLogfile`. Leave `--timeline` off when you only want
+the hits.
 
 ---
 
