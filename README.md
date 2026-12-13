@@ -44,11 +44,12 @@ suspect host. It downloads every tool, checks each against a pinned SHA-256, and
 the Sigma packs.
 
 ```bash
-# Linux (bash or zsh)
+# Linux
 git clone https://github.com/NotoriousPOG/blue-team-kit.git ~/blue-team-kit && cd ~/blue-team-kit
 tools/fetch-tools.sh        # download and verify every tool into tools/bin/
 sigma/build-packs.sh        # build the Windows and Linux Sigma packs
 source tools/env.sh         # one variable per tool: $HAYABUSA, $CHAINSAW, $YR…
+                            # in fish: source tools/env.fish
 ```
 
 ```powershell
@@ -84,7 +85,7 @@ first, then build a timeline from the event logs. For a Windows archive:
 
 ```bash
 mkdir -p ~/cases/INC1234 && unzip -q /mnt/usb/INC1234.zip -d ~/cases/INC1234
-CASE=~/cases/INC1234
+CASE=~/cases/INC1234        # in fish: set CASE ~/cases/INC1234
 "$HAYABUSA" dfir-timeline -d "$CASE/evtx" -w -m high -o "$CASE/hayabusa-high.csv"
 ```
 
@@ -117,7 +118,7 @@ blue-team-kit/
 ├── tools/
 │   ├── manifest.tsv                pinned versions + SHA-256 for every download
 │   ├── fetch-tools.sh / .ps1       download, verify, unpack into tools/bin/
-│   └── env.sh / env.ps1            set $HAYABUSA, $CHAINSAW… so the docs' commands work anywhere
+│   └── env.sh / .fish / .ps1       set $HAYABUSA, $CHAINSAW… so the docs' commands work anywhere
 ├── analysis/README.md              how to run each tool on the evidence and read its output
 ├── docs/
 │   ├── playbook.md                 suspected-compromise checklist

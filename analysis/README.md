@@ -21,13 +21,15 @@ are explained in the [glossary](../docs/glossary.md).
 
 ### 1. Load the tool variables
 
-`tools/env.sh` and `tools/env.ps1` set one variable per tool, so every command on this
+`tools/env.sh` (bash, zsh), `tools/env.fish` and `tools/env.ps1` set one variable per tool, so every command on this
 page works from any folder and you never type a version number. Run `fetch-tools`
 first (see the [main README](../README.md#quick-start)).
 
 ```bash
-# Linux (bash or zsh; in fish, type `bash` first)
+# Linux, bash or zsh
 source ~/blue-team-kit/tools/env.sh
+# Linux, fish
+source ~/blue-team-kit/tools/env.fish
 ```
 
 ```powershell
@@ -64,7 +66,7 @@ reads from it and writes its results into it.
 mkdir -p ~/cases && cp /mnt/usb/INC1234.tar.gz ~/cases/
 sha256sum ~/cases/INC1234.tar.gz            # matches the hash triage.sh printed?
 tar -xzf ~/cases/INC1234.tar.gz -C ~/cases/
-CASE=~/cases/INC1234
+CASE=~/cases/INC1234                        # in fish: set CASE ~/cases/INC1234
 ```
 
 ```powershell

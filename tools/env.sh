@@ -3,7 +3,7 @@
 #
 #   source ~/blue-team-kit/tools/env.sh
 #
-# fish users: run `bash` first, or prefix each command with `bash -c`.
+# fish users: source env.fish instead.
 # Run tools/fetch-tools.sh before sourcing it.
 
 K="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"   # kit root
